@@ -1,5 +1,17 @@
 import Link from "next/link";
 
+const sessionStatusLabels: Record<string, string> = {
+  complete: "hoàn tất",
+  open: "chưa hoàn tất",
+  expired: "đã hết hạn",
+};
+
+const paymentStatusLabels: Record<string, string> = {
+  paid: "Đã thanh toán",
+  unpaid: "Chưa thanh toán",
+  no_payment_required: "Không cần thanh toán",
+};
+
 const ReturnPage = async ({
   searchParams,
 }: {
@@ -8,7 +20,7 @@ const ReturnPage = async ({
   const session_id = (await searchParams)?.session_id;
 
   if (!session_id) {
-    return <div>No session id found!</div>;
+    return <div>Không tìm thấy mã phiên thanh toán!</div>;
   }
 
   const res = await fetch(
@@ -17,10 +29,17 @@ const ReturnPage = async ({
   const data = await res.json();
 
   return (
-    <div className="">
-      <h1>Payment {data.status}</h1>
-      <p>Payment status: {data.paymentStatus}</p>
-      <Link href="/orders">See your orders</Link>
+    <div className="mt-8 flex flex-col gap-2">
+      <h1 className="text-2xl font-medium">
+        Thanh toán {sessionStatusLabels[data.status] ?? data.status}
+      </h1>
+      <p>
+        Trạng thái thanh toán:{" "}
+        {paymentStatusLabels[data.paymentStatus] ?? data.paymentStatus}
+      </p>
+      <Link href="/orders" className="underline text-sm text-gray-600">
+        Xem đơn hàng của bạn
+      </Link>
     </div>
   );
 };

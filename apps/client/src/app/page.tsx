@@ -1,5 +1,6 @@
+import Categories from "@/components/Categories";
+import HeroBanner from "@/components/HeroBanner";
 import ProductList from "@/components/ProductList";
-import Image from "next/image";
 
 const Homepage = async ({
   searchParams,
@@ -9,10 +10,11 @@ const Homepage = async ({
   const category = (await searchParams).category;
   return (
     <div className="">
-      <div className="relative aspect-[3/1] mb-12">
-        <Image src="/featured.png" alt="Featured Product" fill />
+      <div className="mt-4">
+        <Categories />
       </div>
-      <ProductList category={category} params="homepage"/>
+      <HeroBanner />
+      <ProductList category={category} params="homepage" />
     </div>
   );
 };

@@ -42,7 +42,7 @@ const StripePaymentForm = ({
   }, []);
 
   if (!token) {
-    return <div className="">Loading...</div>;
+    return <div className="">Đang tải...</div>;
   }
 
   return (

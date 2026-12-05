@@ -12,28 +12,28 @@ const Footer = () => {
           </p>
         </Link>
         <p className="text-sm text-gray-400">© 2026 VIETSTYLE.</p>
-        <p className="text-sm text-gray-400">All rights reserved.</p>
+        <p className="text-sm text-gray-400">Bảo lưu mọi quyền.</p>
       </div>
       <div className="flex flex-col gap-4 text-sm text-gray-400 items-center md:items-start">
-        <p className="text-sm text-amber-50">Links</p>
-        <Link href="/">Homepage</Link>
-        <Link href="/">Contact</Link>
-        <Link href="/">Terms of Service</Link>
-        <Link href="/">Privacy Policy</Link>
+        <p className="text-sm text-amber-50">Hỗ trợ khách hàng</p>
+        <Link href="/">Liên hệ</Link>
+        <Link href="/">Chính sách đổi trả</Link>
+        <Link href="/">Chính sách bảo mật</Link>
+        <Link href="/">Điều khoản sử dụng</Link>
       </div>
       <div className="flex flex-col gap-4 text-sm text-gray-400 items-center md:items-start">
-        <p className="text-sm text-amber-50">Links</p>
-        <Link href="/">All Products</Link>
-        <Link href="/">New Arrivals</Link>
-        <Link href="/">Best Sellers</Link>
-        <Link href="/">Sale</Link>
+        <p className="text-sm text-amber-50">Sản phẩm</p>
+        <Link href="/products">Tất cả sản phẩm</Link>
+        <Link href="/">Hàng mới về</Link>
+        <Link href="/">Bán chạy nhất</Link>
+        <Link href="/">Khuyến mãi</Link>
       </div>
       <div className="flex flex-col gap-4 text-sm text-gray-400 items-center md:items-start">
-        <p className="text-sm text-amber-50">Links</p>
-        <Link href="/">About</Link>
-        <Link href="/">Contact</Link>
-        <Link href="/">Blog</Link>
-        <Link href="/">Affiliate Program</Link>
+        <p className="text-sm text-amber-50">Về VIETSTYLE</p>
+        <Link href="/">Giới thiệu</Link>
+        <Link href="/">Liên hệ</Link>
+        <Link href="/">Tin tức &amp; Blog</Link>
+        <Link href="/">Chương trình cộng tác viên</Link>
       </div>
     </div>
   );

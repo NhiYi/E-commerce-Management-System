@@ -10,18 +10,20 @@ export type CartItemType = Product & {
 export type CartItemsType = CartItemType[];
 
 export const shippingFormSchema = z.object({
-  name: z.string().min(1, "Name is required!"),
+  name: z.string().min(1, "Vui lòng nhập họ và tên!"),
   email: z
     .string()
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email format")
-    .min(1, "Email is required!"),
+    .min(1, "Vui lòng nhập email!")
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email không đúng định dạng!"),
   phone: z
     .string()
-    .min(7, "Phone number must be between 7 and 10 digits!")
-    .max(10, "Phone number must be between 7 and 10 digits!")
-    .regex(/^\d+$/, "Phone number must contain only numbers!"),
-  address: z.string().min(1, "Address is required!"),
-  city: z.string().min(1, "City is required!"),
+    .min(1, "Vui lòng nhập số điện thoại!")
+    .regex(
+      /^(0|\+84)(3|5|7|8|9)\d{8}$/,
+      "Số điện thoại không hợp lệ (ví dụ: 0901234567)!"
+    ),
+  address: z.string().min(1, "Vui lòng nhập địa chỉ nhận hàng!"),
+  city: z.string().min(1, "Vui lòng nhập tỉnh/thành phố!"),
 });
 
 export type ShippingFormInputs = z.infer<typeof shippingFormSchema>;

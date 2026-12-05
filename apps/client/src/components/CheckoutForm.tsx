@@ -22,7 +22,7 @@ const CheckoutForm = ({
       address: {
         line1: shippingForm.address,
         city: shippingForm.city,
-        country: "US",
+        country: "VN",
       },
     });
 
@@ -36,10 +36,14 @@ const CheckoutForm = ({
   return (
     <form>
       <PaymentElement options={{ layout: "accordion" }} />
-      <button disabled={loading} onClick={handleClick}>
-        {loading ? "Loading..." : "Pay"}
+      <button
+        disabled={loading}
+        onClick={handleClick}
+        className="mt-4 w-full bg-gray-800 hover:bg-gray-900 disabled:opacity-50 text-white p-2 rounded-lg cursor-pointer"
+      >
+        {loading ? "Đang xử lý..." : "Thanh toán"}
       </button>
-      {error && <div className="">{error.message}</div>}
+      {error && <div className="mt-2 text-sm text-red-500">{error.message}</div>}
     </form>
   );
 };

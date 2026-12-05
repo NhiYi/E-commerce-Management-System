@@ -10,8 +10,8 @@ const ProfileButton = () => {
     <UserButton>
       <UserButton.MenuItems>
         <UserButton.Action
-          label="See Orders"
-          labelIcon={<ShoppingBag className="w-4 h-4"/>}
+          label="Đơn hàng của tôi"
+          labelIcon={<ShoppingBag className="w-4 h-4" />}
           onClick={() => router.push("/orders")}
         />
       </UserButton.MenuItems>

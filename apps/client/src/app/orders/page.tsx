@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { OrderType } from "@repo/types";
+import { formatDate, formatPrice, orderStatusLabels } from "@/lib/format";
 
 const fetchOrders = async () => {
   const { getToken } = await auth();
@@ -21,46 +22,49 @@ const fetchOrders = async () => {
 const OrdersPage = async () => {
   const orders = await fetchOrders();
 
-  if (!orders) {
-    return <div className="">No orders found!</div>;
+  if (!orders || orders.length === 0) {
+    return <div className="mt-8 text-gray-500">Bạn chưa có đơn hàng nào.</div>;
   }
 
-  console.log(orders);
   return (
     <div className="">
-      <h1 className="text-2xl my-4 font-medium">Your Orders</h1>
+      <h1 className="text-2xl my-4 font-medium">Đơn hàng của bạn</h1>
       <ul>
         {orders.map((order) => (
           <li key={order._id} className="flex items-center mb-4">
             <div className="w-1/4">
               <span className="font-medium text-sm text-gray-500">
-                Order ID
+                Mã đơn hàng
               </span>
               <p>{order._id}</p>
             </div>
-            <div className="w-1/12">
-              <span className="font-medium text-sm text-gray-500">Total</span>
-              <p>{order.amount / 100}</p>
+            <div className="w-1/6">
+              <span className="font-medium text-sm text-gray-500">
+                Tổng tiền
+              </span>
+              <p>{formatPrice(order.amount / 100)}</p>
             </div>
-            <div className="w-1/12">
-              <span className="font-medium text-sm text-gray-500">Status</span>
-              <p>{order.status}</p>
+            <div className="w-1/6">
+              <span className="font-medium text-sm text-gray-500">
+                Trạng thái
+              </span>
+              <p>{orderStatusLabels[order.status] ?? order.status}</p>
             </div>
-            <div className="w-1/8">
-              <span className="font-medium text-sm text-gray-500">Date</span>
-              <p>
-                {order.createdAt
-                  ? new Date(order.createdAt).toLocaleDateString("en-US")
-                  : "-"}
-              </p>
+            <div className="w-1/6">
+              <span className="font-medium text-sm text-gray-500">
+                Ngày đặt
+              </span>
+              <p>{order.createdAt ? formatDate(order.createdAt) : "-"}</p>
             </div>
             <div className="">
               <span className="font-medium text-sm text-gray-500">
-                Products
+                Sản phẩm
               </span>
-              <p>{order.products?.map(product=> product.name).join(", ") || "-"}</p>
+              <p>
+                {order.products?.map((product) => product.name).join(", ") ||
+                  "-"}
+              </p>
             </div>
-            
           </li>
         ))}
       </ul>

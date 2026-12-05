@@ -31,13 +31,13 @@ const ShippingForm = ({
     >
       <div className="flex flex-col gap-1">
         <label htmlFor="name" className="text-xs text-gray-500 font-medium">
-          Name
+          Họ và tên
         </label>
         <input
           className="border-b border-gray-200 py-2 outline-none text-sm"
           type="text"
           id="name"
-          placeholder="John Doe"
+          placeholder="Nguyễn Văn A"
           {...register("name")}
         />
         {errors.name && (
@@ -52,7 +52,7 @@ const ShippingForm = ({
           className="border-b border-gray-200 py-2 outline-none text-sm"
           type="email"
           id="email"
-          placeholder="johndoe@gmail.com"
+          placeholder="nguyenvana@gmail.com"
           {...register("email")}
         />
         {errors.email && (
@@ -61,13 +61,13 @@ const ShippingForm = ({
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="phone" className="text-xs text-gray-500 font-medium">
-          Phone
+          Số điện thoại
         </label>
         <input
           className="border-b border-gray-200 py-2 outline-none text-sm"
-          type="text"
+          type="tel"
           id="phone"
-          placeholder="123456789"
+          placeholder="0901234567"
           {...register("phone")}
         />
         {errors.phone && (
@@ -76,13 +76,13 @@ const ShippingForm = ({
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="address" className="text-xs text-gray-500 font-medium">
-          Address
+          Địa chỉ nhận hàng
         </label>
         <input
           className="border-b border-gray-200 py-2 outline-none text-sm"
           type="text"
           id="address"
-          placeholder="123 Main St, Anytown"
+          placeholder="Số nhà, đường, phường/xã, quận/huyện"
           {...register("address")}
         />
         {errors.address && (
@@ -91,13 +91,13 @@ const ShippingForm = ({
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="city" className="text-xs text-gray-500 font-medium">
-          City
+          Tỉnh / Thành phố
         </label>
         <input
           className="border-b border-gray-200 py-2 outline-none text-sm"
           type="text"
           id="city"
-          placeholder="New York"
+          placeholder="TP. Hồ Chí Minh"
           {...register("city")}
         />
         {errors.city && (
@@ -108,7 +108,7 @@ const ShippingForm = ({
         type="submit"
         className="w-full bg-gray-800 hover:bg-gray-900 transition-all duration-300 text-white p-2 rounded-lg cursor-pointer flex items-center justify-center gap-2"
       >
-        Continue
+        Tiếp tục
         <ArrowRight className="w-3 h-3" />
       </button>
     </form>

@@ -46,13 +46,24 @@ const ProductInteraction = ({
       selectedColor,
       selectedSize,
     });
-    toast.success("Product added to cart")
+    toast.success("Đã thêm sản phẩm vào giỏ hàng");
   };
+
+  const handleBuyNow = () => {
+    addToCart({
+      ...product,
+      quantity,
+      selectedColor,
+      selectedSize,
+    });
+    router.push("/cart");
+  };
+
   return (
     <div className="flex flex-col gap-4 mt-4">
       {/* SIZE */}
       <div className="flex flex-col gap-2 text-xs">
-        <span className="text-gray-500">Size</span>
+        <span className="text-gray-500">Kích cỡ</span>
         <div className="flex items-center gap-2">
           {product.sizes.map((size) => (
             <div
@@ -77,7 +88,7 @@ const ProductInteraction = ({
       </div>
       {/* COLOR */}
       <div className="flex flex-col gap-2 text-sm">
-        <span className="text-gray-500">Color</span>
+        <span className="text-gray-500">Màu sắc</span>
         <div className="flex items-center gap-2">
           {product.colors.map((color) => (
             <div
@@ -94,7 +105,7 @@ const ProductInteraction = ({
       </div>
       {/* QUANTITY */}
       <div className="flex flex-col gap-2 text-sm">
-        <span className="text-gray-500">Quantity</span>
+        <span className="text-gray-500">Số lượng</span>
         <div className="flex items-center gap-2">
           <button
             className="cursor-pointer border-1 border-gray-300 p-1"
@@ -117,11 +128,14 @@ const ProductInteraction = ({
         className="bg-gray-800 text-white px-4 py-2 rounded-md shadow-lg flex items-center justify-center gap-2 cursor-pointer text-sm font-medium"
       >
         <Plus className="w-4 h-4" />
-        Add to Cart
+        Thêm vào giỏ hàng
       </button>
-      <button className="ring-1 ring-gray-400 shadow-lg text-gray-800 px-4 py-2 rounded-md flex items-center justify-center cursor-pointer gap-2 text-sm font-medium">
+      <button
+        onClick={handleBuyNow}
+        className="ring-1 ring-gray-400 shadow-lg text-gray-800 px-4 py-2 rounded-md flex items-center justify-center cursor-pointer gap-2 text-sm font-medium"
+      >
         <ShoppingCart className="w-4 h-4" />
-        Buy this Item
+        Mua ngay
       </button>
     </div>
   );

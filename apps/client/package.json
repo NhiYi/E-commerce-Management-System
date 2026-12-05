@@ -10,6 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.29.2",
     "@clerk/nextjs": "^6.31.10",
     "@hookform/resolvers": "^5.2.1",
     "@stripe/react-stripe-js": "^3.6.0",

@@ -1,6 +1,7 @@
 "use client";
 
 import useCartStore from "@/stores/cartStore";
+import { formatPrice } from "@/lib/format";
 import { ProductType } from "@repo/types";
 import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
@@ -36,7 +37,7 @@ const ProductCard = ({ product }: { product: ProductType }) => {
       selectedSize: productTypes.size,
       selectedColor: productTypes.color,
     });
-    toast.success("Product added to cart")
+    toast.success("Đã thêm sản phẩm vào giỏ hàng");
   };
 
   return (
@@ -60,7 +61,7 @@ const ProductCard = ({ product }: { product: ProductType }) => {
         <div className="flex items-center gap-4 text-xs">
           {/* SIZES */}
           <div className="flex flex-col gap-1">
-            <span className="text-gray-500">Size</span>
+            <span className="text-gray-500">Kích cỡ</span>
             <select
               name="size"
               id="size"
@@ -78,7 +79,7 @@ const ProductCard = ({ product }: { product: ProductType }) => {
           </div>
           {/* COLORS */}
           <div className="flex flex-col gap-1">
-            <span className="text-gray-500">Color</span>
+            <span className="text-gray-500">Màu sắc</span>
             <div className="flex items-center gap-2">
               {product.colors.map((color) => (
                 <div
@@ -103,13 +104,13 @@ const ProductCard = ({ product }: { product: ProductType }) => {
         </div>
         {/* PRICE AND ADD TO CART BUTTON */}
         <div className="flex items-center justify-between">
-          <p className="font-medium">${product.price.toFixed(2)}</p>
+          <p className="font-medium">{formatPrice(product.price)}</p>
           <button
             onClick={handleAddToCart}
             className="ring-1 ring-gray-200 shadow-lg rounded-md px-2 py-1 text-sm cursor-pointer hover:text-white hover:bg-black transition-all duration-300 flex items-center gap-2"
           >
             <ShoppingCart className="w-4 h-4" />
-            Add to Cart
+            Thêm vào giỏ
           </button>
         </div>
       </div>

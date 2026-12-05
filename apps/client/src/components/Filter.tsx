@@ -15,17 +15,17 @@ const Filter = () => {
 
   return (
     <div className="flex items-center justify-end gap-2 text-sm text-gray-500 my-6">
-      <span>Sort by:</span>
+      <span>Sắp xếp theo:</span>
       <select
         name="sort"
         id="sort"
         className="ring-1 ring-gray-200 shadow-md p-1 rounded-sm"
         onChange={(e) => handleFilter(e.target.value)}
       >
-        <option value="newest">Newest</option>
-        <option value="oldest">Oldest</option>
-        <option value="asc">Price: Low to High</option>
-        <option value="desc">Price: High to Low</option>
+        <option value="newest">Mới nhất</option>
+        <option value="oldest">Cũ nhất</option>
+        <option value="asc">Giá: Thấp đến cao</option>
+        <option value="desc">Giá: Cao đến thấp</option>
       </select>
     </div>
   );
