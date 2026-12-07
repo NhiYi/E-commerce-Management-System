@@ -41,15 +41,15 @@ const HeroBanner = () => {
         </Link>
       </div>
 
-      {/* Đôi giày */}
-      <div className="absolute right-[3%] top-1/2 z-10 w-[40%] -translate-y-1/2 -rotate-6">
+      {/* Bộ quần áo */}
+      <div className="absolute right-[3%] top-1/2 z-10 w-[40%] -translate-y-1/2">
         <Image
-          src="/hero-shoe.png"
-          alt="Giày thể thao nổi bật"
-          width={680}
-          height={564}
+          src="/hero-clothes.png"
+          alt="Bộ sưu tập quần áo mới: áo thun, áo hoodie, áo sơ mi"
+          width={1123}
+          height={699}
           priority
-          className="h-auto w-full drop-shadow-2xl"
+          className="h-auto w-full"
         />
       </div>
     </section>
