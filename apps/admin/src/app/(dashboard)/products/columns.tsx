@@ -85,6 +85,10 @@ export const columns: ColumnDef<ProductType>[] = [
         </Button>
       );
     },
+    cell: ({ row }) => {
+      const price = Number(row.getValue("price"));
+      return <span>{price.toLocaleString("vi-VN")} ₫</span>;
+    },
   },
   {
     accessorKey: "shortDescription",

@@ -131,7 +131,7 @@ const CardList = async ({ title }: { title: string }) => {
 
   if (title === "Popular Products") {
     products = await fetch(
-      `${process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL}/products?limit=5&popular=true`
+      `${process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL}/products?limit=5&popular=true`,
     ).then((res) => res.json());
   } else {
     orders = await fetch(
@@ -140,7 +140,7 @@ const CardList = async ({ title }: { title: string }) => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     ).then((res) => res.json());
   }
 
@@ -170,7 +170,9 @@ const CardList = async ({ title }: { title: string }) => {
                     {item.name}
                   </CardTitle>
                 </CardContent>
-                <CardFooter className="p-0">${item.price}K</CardFooter>
+                <CardFooter className="p-0">
+                  {item.price.toLocaleString("vi-VN")} ₫
+                </CardFooter>
               </Card>
             ))
           : orders.map((item) => (
@@ -184,7 +186,9 @@ const CardList = async ({ title }: { title: string }) => {
                   </CardTitle>
                   <Badge variant="secondary">{item.status}</Badge>
                 </CardContent>
-                <CardFooter className="p-0">${item.amount / 100}</CardFooter>
+                <CardFooter className="p-0">
+                  {(item.amount / 100).toLocaleString("vi-VN")} ₫
+                </CardFooter>
               </Card>
             ))}
       </div>
