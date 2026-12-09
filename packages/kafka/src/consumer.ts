@@ -1,45 +1,114 @@
+
 import type { Kafka, Consumer } from "kafkajs";
 
-export const createConsumer = (kafka: Kafka, groupId: string) => {
-  const consumer: Consumer = kafka.consumer({ groupId });
+type TopicConfig = {
+  topicName: string;
+  topicHandler: (message: any) => Promise<void>;
+};
+
+export const createConsumer = (
+  kafka: Kafka,
+  groupId: string
+) => {
+  const consumer: Consumer = kafka.consumer({
+    groupId,
+    allowAutoTopicCreation: false,
+    sessionTimeout: 30000,
+    heartbeatInterval: 3000,
+  });
+
+  let isConnected = false;
 
   const connect = async () => {
+    if (isConnected) return;
+
     await consumer.connect();
-    console.log("Kafka consumer connected:" + groupId);
+
+    isConnected = true;
+
+    console.log(
+      `[Kafka] Consumer connected: ${groupId}`
+    );
   };
 
-  const subscribe = async (
-    topics: {
-      topicName: string;
-      topicHandler: (message: any) => Promise<void>;
-    }[]
-  ) => {
+  const subscribe = async (topics: TopicConfig[]) => {
+    if (!isConnected) {
+      await connect();
+    }
+
+    if (!topics.length) {
+      throw new Error("Kafka topic list is empty");
+    }
+
+    const topicNames = topics.map(
+      (topic) => topic.topicName
+    );
+
+    console.log(
+      `[Kafka] Subscribing ${groupId}:`,
+      topicNames
+    );
+
     await consumer.subscribe({
-      topics: topics.map((topic) => topic.topicName),
+      topics: topicNames,
       fromBeginning: true,
     });
 
-    await consumer.run({
-      eachMessage: async ({ topic, partition, message }) => {
-        try {
-          const topicConfig = topics.find((t) => t.topicName === topic);
-          if (topicConfig) {
-            const value = message.value?.toString();
+    console.log(
+      `[Kafka] Subscription successful: ${groupId}`
+    );
 
-            if (value) {
-              await topicConfig.topicHandler(JSON.parse(value));
-            }
-          }
+    await consumer.run({
+      eachMessage: async ({
+        topic,
+        partition,
+        message,
+      }) => {
+        const topicConfig = topics.find(
+          (item) => item.topicName === topic
+        );
+
+        if (!topicConfig) return;
+
+        const value = message.value?.toString();
+
+        if (!value) return;
+
+        try {
+          const data = JSON.parse(value);
+
+          await topicConfig.topicHandler(data);
+
+          console.log(
+            `[Kafka] Processed ${topic} - partition ${partition}`
+          );
         } catch (error) {
-          console.log("Error processing message", error);
+          console.error(
+            `[Kafka] Error processing ${topic}:`,
+            error
+          );
+
+          throw error;
         }
       },
     });
   };
 
   const disconnect = async () => {
+    if (!isConnected) return;
+
     await consumer.disconnect();
+
+    isConnected = false;
+
+    console.log(
+      `[Kafka] Consumer disconnected: ${groupId}`
+    );
   };
 
-  return { connect, subscribe, disconnect };
+  return {
+    connect,
+    subscribe,
+    disconnect,
+  };
 };

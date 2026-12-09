@@ -1,9 +1,13 @@
+
 "use client";
 
-import { ShippingFormInputs } from "@repo/types";
-import { PaymentElement, useCheckout } from "@stripe/react-stripe-js";
-import { ConfirmError } from "@stripe/stripe-js";
+import type { ShippingFormInputs } from "@repo/types";
+import {
+  PaymentElement,
+  useCheckout,
+} from "@stripe/react-stripe-js";
 import { useState } from "react";
+import type { FormEvent } from "react";
 
 const CheckoutForm = ({
   shippingForm,
@@ -11,39 +15,120 @@ const CheckoutForm = ({
   shippingForm: ShippingFormInputs;
 }) => {
   const checkout = useCheckout();
+
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<ConfirmError | null>(null);
 
-  const handleClick = async () => {
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const [paymentReady, setPaymentReady] =
+    useState(false);
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    if (loading || !paymentReady) return;
+
     setLoading(true);
-    await checkout.updateEmail(shippingForm.email);
-    await checkout.updateShippingAddress({
-      name: "shipping_address",
-      address: {
-        line1: shippingForm.address,
-        city: shippingForm.city,
-        country: "VN",
-      },
-    });
+    setError(null);
 
-    const res = await checkout.confirm();
-    if (res.type === "error") {
-      setError(res.error);
+    try {
+      if (!shippingForm.email?.trim()) {
+        throw new Error(
+          "Vui lòng cung cấp địa chỉ email."
+        );
+      }
+
+      // Cập nhật email khách hàng
+      const emailResult = await checkout.updateEmail(
+        shippingForm.email
+      );
+
+      if (emailResult.type === "error") {
+        throw new Error(emailResult.error.message);
+      }
+
+      // Xác nhận thanh toán
+      const result = await checkout.confirm();
+
+      if (result.type === "error") {
+        setError(
+          result.error.message ||
+          "Thanh toán không thành công."
+        );
+      }
+    } catch (err) {
+      console.error("Lỗi thanh toán:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Đã xảy ra lỗi khi thanh toán."
+      );
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <form>
-      <PaymentElement options={{ layout: "accordion" }} />
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-5"
+    >
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900">
+          Phương thức thanh toán
+        </h2>
+
+        <p className="mt-1 text-sm text-gray-500">
+          Vui lòng nhập thông tin thanh toán của bạn.
+        </p>
+      </div>
+
+      <PaymentElement
+        options={{
+          layout: "accordion",
+        }}
+        onReady={() => setPaymentReady(true)}
+        onLoadError={(event) => {
+          setPaymentReady(false);
+
+          setError(
+            event.error.message ||
+            "Không thể tải phương thức thanh toán."
+          );
+        }}
+      />
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+        >
+          {error}
+        </div>
+      )}
+
       <button
-        disabled={loading}
-        onClick={handleClick}
-        className="mt-4 w-full bg-gray-800 hover:bg-gray-900 disabled:opacity-50 text-white p-2 rounded-lg cursor-pointer"
+        type="submit"
+        disabled={loading || !paymentReady}
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#C91F19] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#A81814] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {loading ? "Đang xử lý..." : "Thanh toán"}
+        {loading ? (
+          <>
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            Đang xử lý thanh toán...
+          </>
+        ) : (
+          "Thanh toán ngay"
+        )}
       </button>
-      {error && <div className="mt-2 text-sm text-red-500">{error.message}</div>}
+
+      <p className="text-center text-xs text-gray-500">
+        Thanh toán được xử lý bảo mật thông qua Stripe.
+      </p>
     </form>
   );
 };

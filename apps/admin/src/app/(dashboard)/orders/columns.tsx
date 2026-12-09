@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -16,110 +17,198 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 
-// export type Payment = {
-//   id: string;
-//   amount: number;
-//   fullName: string;
-//   userId: string;
-//   email: string;
-//   status: "pending" | "processing" | "success" | "failed";
-// };
+// Danh sách trạng thái đơn hàng
+const statusLabels: Record<string, string> = {
+  pending: "Chờ xử lý",
+  processing: "Đang xử lý",
+  success: "Thành công",
+  failed: "Thất bại",
+  cancelled: "Đã hủy",
+};
 
 export const columns: ColumnDef<OrderType>[] = [
+  // Cột lựa chọn đơn hàng
   {
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Chọn tất cả đơn hàng"
+        onCheckedChange={(value) =>
+          table.toggleAllPageRowsSelected(!!value)
+        }
         checked={
           table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
+          (table.getIsSomePageRowsSelected() &&
+            "indeterminate")
         }
       />
     ),
     cell: ({ row }) => (
       <Checkbox
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Chọn đơn hàng"
+        onCheckedChange={(value) =>
+          row.toggleSelected(!!value)
+        }
         checked={row.getIsSelected()}
       />
     ),
+    enableSorting: false,
+    enableHiding: false,
   },
+
+  // Cột mã đơn hàng
   {
     accessorKey: "_id",
-    header: "ID",
+    header: "Mã đơn hàng",
   },
+
+  // Cột email khách hàng
   {
     accessorKey: "email",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Email
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() =>
+          column.toggleSorting(
+            column.getIsSorted() === "asc"
+          )
+        }
+      >
+        Email khách hàng
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
   },
+
+  // Cột trạng thái đơn hàng
   {
     accessorKey: "status",
-    header: "Status",
+    header: "Trạng thái",
     cell: ({ row }) => {
-      const status = row.getValue("status");
+      const status = String(
+        row.getValue("status") ?? ""
+      );
 
       return (
         <div
           className={cn(
-            `p-1 rounded-md w-max text-xs`,
-            status === "pending" && "bg-yellow-500/40",
-            status === "success" && "bg-green-500/40",
-            status === "failed" && "bg-red-500/40"
+            "px-2 py-1 rounded-md w-max text-xs font-medium",
+
+            status === "pending" &&
+              "bg-yellow-500/20 text-yellow-700",
+
+            status === "processing" &&
+              "bg-blue-500/20 text-blue-700",
+
+            status === "success" &&
+              "bg-green-500/20 text-green-700",
+
+            status === "failed" &&
+              "bg-red-500/20 text-red-700",
+
+            status === "cancelled" &&
+              "bg-gray-500/20 text-gray-700"
           )}
         >
-          {status as string}
+          {statusLabels[status] || "Không xác định"}
         </div>
       );
     },
   },
+
+  // Cột tổng tiền đơn hàng
   {
     accessorKey: "amount",
-    header: () => <div className="text-right">Amount</div>,
+    header: () => (
+      <div className="text-right">
+        Tổng tiền
+      </div>
+    ),
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("amount"));
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount/100);
+      const rawAmount = row.getValue("amount");
 
-      return <div className="text-right font-medium">{formatted}</div>;
+      const amount =
+        typeof rawAmount === "number" ||
+        typeof rawAmount === "string"
+          ? Number(rawAmount)
+          : NaN;
+
+      const formatted = Number.isFinite(amount)
+        ? new Intl.NumberFormat("vi-VN", {
+            style: "currency",
+            currency: "VND",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+          }).format(amount)
+        : "Không hợp lệ";
+
+      return (
+        <div className="text-right font-medium">
+          {formatted}
+        </div>
+      );
     },
   },
+
+  // Cột thao tác
   {
     id: "actions",
+    header: "Thao tác",
+    enableSorting: false,
     cell: ({ row }) => {
       const order = row.original;
 
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
+            <Button
+              variant="ghost"
+              className="h-8 w-8 p-0"
+            >
+              <span className="sr-only">
+                Mở menu thao tác
+              </span>
+
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
+
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              Thao tác đơn hàng
+            </DropdownMenuLabel>
+
             <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(order._id)}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    order._id
+                  );
+                } catch (error) {
+                  console.error(
+                    "Không thể sao chép mã đơn hàng:",
+                    error
+                  );
+                  window.alert(
+                    "Không thể sao chép mã đơn hàng."
+                  );
+                }
+              }}
             >
-              Copy order ID
+              Sao chép mã đơn hàng
             </DropdownMenuItem>
+
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Link href={`/users/${order.userId}`}>View customer</Link>
+
+            <DropdownMenuItem asChild>
+              <Link href={`/users/${order.userId}`}>
+                Xem thông tin khách hàng
+              </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>View order details</DropdownMenuItem>
+
+            <DropdownMenuItem disabled>
+              Xem chi tiết đơn hàng
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );

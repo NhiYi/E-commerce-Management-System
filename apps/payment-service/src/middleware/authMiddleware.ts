@@ -1,44 +1,65 @@
+
 import { getAuth } from "@hono/clerk-auth";
 import { createMiddleware } from "hono/factory";
-import { CustomJwtSessionClaims } from "@repo/types";
+import type { CustomJwtSessionClaims } from "@repo/types";
 
-export const shouldBeUser = createMiddleware<{
+type AuthVariables = {
   Variables: {
     userId: string;
   };
-}>(async (c, next) => {
-  const auth = getAuth(c);
+};
 
-  if (!auth?.userId) {
-    return c.json({
-      message: "You are not logged in.",
-    });
+// Kiểm tra người dùng đã đăng nhập
+export const shouldBeUser = createMiddleware<AuthVariables>(
+  async (c, next) => {
+    const auth = getAuth(c);
+
+    if (!auth?.userId) {
+      return c.json(
+        {
+          success: false,
+          error: "Vui lòng đăng nhập để tiếp tục.",
+        },
+        401
+      );
+    }
+
+    c.set("userId", auth.userId);
+
+    await next();
   }
+);
 
-  c.set("userId", auth.userId);
+// Kiểm tra quyền quản trị viên
+export const shouldBeAdmin = createMiddleware<AuthVariables>(
+  async (c, next) => {
+    const auth = getAuth(c);
 
-  await next();
-});
-export const shouldBeAdmin = createMiddleware<{
-  Variables: {
-    userId: string;
-  };
-}>(async (c, next) => {
-  const auth = getAuth(c);
+    if (!auth?.userId) {
+      return c.json(
+        {
+          success: false,
+          error: "Vui lòng đăng nhập.",
+        },
+        401
+      );
+    }
 
-  if (!auth?.userId) {
-    return c.json({
-      message: "You are not logged in.",
-    });
+    const claims =
+      auth.sessionClaims as CustomJwtSessionClaims;
+
+    if (claims?.metadata?.role !== "admin") {
+      return c.json(
+        {
+          success: false,
+          error: "Bạn không có quyền thực hiện thao tác này.",
+        },
+        403
+      );
+    }
+
+    c.set("userId", auth.userId);
+
+    await next();
   }
-
-  const claims = auth.sessionClaims as CustomJwtSessionClaims;
-
-  if (claims.metadata?.role !== "admin") {
-    return c.json({ message: "Unauthorized!" });
-  }
-
-  c.set("userId", auth.userId);
-
-  await next();
-});
+);

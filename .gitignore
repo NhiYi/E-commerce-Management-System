@@ -1,44 +1,17 @@
+@'
 
-# Dependencies
-node_modules/
-.pnp
-.pnp.js
+# Backup files
+*.bak
+*.backup
 
-# Local environment files
-.env
-.env.*
-!.env.example
-!.env.sample
+# Temporary files
+*.tmp
 
-# Environment archives
-env-vietstyle.zip
+# Node.js diagnostic reports
+report.*.json
+*.heapsnapshot
 
-# Testing
-coverage/
-
-# Turbo
-.turbo/
-
-# Vercel
-.vercel/
-
-# Build Outputs
-.next/
-out/
-build/
-dist/
-
-# Debug and Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-*.log
-
-# Security
-*.pem
-*.key
-
-# Misc
-.DS_Store
-Thumbs.db
+# IDE
+.vscode/
+'@ | Add-Content -Path .gitignore -Encoding UTF8
+node_modules
