@@ -2,9 +2,13 @@ import { auth } from "@clerk/nextjs/server";
 import { OrderType } from "@repo/types";
 import { formatDate, formatPrice, orderStatusLabels } from "@/lib/format";
 
-const fetchOrders = async () => {
+const fetchOrders = async (): Promise<OrderType[]> => {
   const { getToken } = await auth();
   const token = await getToken();
+
+  if (!token) {
+    return [];
+  }
 
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_ORDER_SERVICE_URL}/user-orders`,
@@ -12,10 +16,20 @@ const fetchOrders = async () => {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+      cache: "no-store",
+    },
   );
 
-  const data: OrderType[] = await res.json();
+  if (!res.ok) {
+    const errText = await res.text();
+    console.error("Order service error:", res.status, errText);
+    return [];
+  }
+
+  const text = await res.text();
+  if (!text) return [];
+
+  const data: OrderType[] = JSON.parse(text);
   return data;
 };
 
@@ -42,7 +56,7 @@ const OrdersPage = async () => {
               <span className="font-medium text-sm text-gray-500">
                 Tổng tiền
               </span>
-              <p>{formatPrice(order.amount / 100)}</p>
+              <p>{formatPrice(order.amount)}</p>
             </div>
             <div className="w-1/6">
               <span className="font-medium text-sm text-gray-500">
