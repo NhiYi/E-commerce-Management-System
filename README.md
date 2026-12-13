@@ -4,9 +4,8 @@
 
 ## Thành viên nhóm thực hiện
 
-- **Frontend & Giao diện người dùng (Client/Admin):** [Điền tên của bạn]
-- **Backend & Cơ sở dữ liệu:** [Điền tên các thành viên khác]
-
+- **Frontend & Giao diện người dùng (Client/Admin):** Nguyễn Thị Tuyết Nhi
+- **Backend & Cơ sở dữ liệu:** Đỗ Xuân Nam
 ## Tính năng chính
 
 - **Trang khách hàng (`apps/client`):** Duyệt sản phẩm theo danh mục, lọc/tìm kiếm, chọn màu sắc & kích cỡ, quản lý giỏ hàng, nhập địa chỉ giao hàng, thanh toán thử nghiệm qua Stripe (Test Mode) và theo dõi lịch sử đơn hàng.
